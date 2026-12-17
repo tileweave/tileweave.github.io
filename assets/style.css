@@ -16,3 +16,24 @@
 .verification-panel{border-top:3px solid #76a29b}.verification-panel .section-kicker{font-size:9px;color:var(--mint)}.verification-panel h3{margin-top:7px}.verification-intro{font-size:13px;line-height:1.9;color:var(--muted);max-width:890px}.verification-metrics{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0;padding:21px 0;border-block:1px solid var(--line);gap:27px}.verification-metrics>div{display:flex;flex-direction:column;gap:4px}.verification-metrics strong{font-family:Manrope,system-ui,sans-serif;color:var(--mint);font-size:28px;letter-spacing:-1px}.verification-metrics span{font-size:11px;color:#797081;max-width:235px;line-height:1.8}.verification-panel tbody th{font-weight:500;background:transparent}.verification-gain{color:var(--mint);font-weight:700}.verification-links{display:flex;gap:19px;flex-wrap:wrap;margin-top:18px;font-size:11px}.trace-card>.repeat-note{font-size:11px;color:#665174;border-top:1px solid var(--line);padding-top:15px;margin-top:8px;line-height:1.9}.repeat-note strong{font-weight:600}
 @media(max-width:760px){.verification-metrics{gap:13px}.verification-metrics strong{font-size:21px;letter-spacing:-.7px}.verification-metrics span{font-size:9px}.verification-intro{font-size:12px}.verification-panel table{font-size:10px}.verification-links{font-size:10px;gap:10px 16px}}
 @media(max-width:480px){.verification-metrics strong{font-size:17px;white-space:nowrap}}
+
+/* Visual polish & NVIDIA H200 cross-architecture showcase */
+.results-panel,.trace-card,.material-card{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.material-card:hover,.trace-card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(87,70,178,.08);border-color:rgba(87,70,178,.28)}
+.h200-panel{border-top:3px solid var(--accent);box-shadow:0 12px 32px rgba(34,26,56,.04)}
+.h200-metrics strong{color:var(--accent)}
+.h200-accent{color:var(--accent);font-weight:700}
+.h200-regime-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:26px}
+.regime-card{background:#fcfbfe;border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:flex;flex-direction:column;gap:8px;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.regime-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(87,70,178,.08);border-color:rgba(87,70,178,.3)}
+.regime-tag{display:inline-flex;align-self:flex-start;font-size:10px;font-weight:700;letter-spacing:.08em;padding:4px 9px;border-radius:999px;background:#efeafd;color:#5746b2}
+.regime-tag.lower{background:#e7f4f1;color:#276b61}
+.regime-tag.stay{background:#eef3fb;color:#2c528c}
+.regime-tag.low{background:#fdf0e8;color:#9c4a1a}
+.regime-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:2px}
+.regime-head h4{margin:0;font-size:16px;font-weight:700;color:#1e1730}
+.regime-head strong{font-family:Manrope,system-ui,sans-serif;font-size:20px;color:var(--accent);letter-spacing:-.5px}
+.regime-lat{margin:0;font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#797081}
+.regime-card p:last-child{margin:2px 0 0;font-size:12.5px;line-height:1.75;color:var(--muted)}
+.regime-card code{font-size:11px;background:#f2eff9;padding:1px 5px;border-radius:4px;color:#4a3999}
+@media(max-width:760px){.h200-regime-grid{grid-template-columns:1fr}.h200-metrics{grid-template-columns:1fr;gap:16px}}

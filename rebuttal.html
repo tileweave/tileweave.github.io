@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TileWeave Rebuttal Supplement: NVIDIA H200 TileOPs generalization, 50-workload taxonomy, 9 dual-language positive and negative case studies with verbatim code snippets, statistical significance, timing stability, and methodology clarifications.">
+<meta name="theme-color" content="#5746b2">
+<link rel="canonical" href="https://tileweave.github.io/rebuttal.html"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css">
+<title>TileWeave · Rebuttal Supplement</title>
+<style>
+.reb-hero{padding:4.2rem 0 2.4rem;border-bottom:1px solid var(--border,#e5e7eb)}
+.reb-hero h1{font-size:clamp(1.9rem,3.4vw,2.65rem);line-height:1.18;margin:.6rem 0 .8rem}
+.reb-sub{color:var(--muted,#4b5563);max-width:76ch;font-size:1.02rem;line-height:1.6}
+.reb-toc{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.35rem}
+.reb-toc a{display:inline-flex;align-items:center;padding:.38rem .78rem;border:1px solid var(--border,#e5e7eb);border-radius:999px;font-size:.86rem;font-weight:500;color:var(--ink,#111827);text-decoration:none;background:#fff}
+.reb-toc a:hover{border-color:#5746b2;color:#5746b2}
+.reb-sec{padding:2.8rem 0;border-bottom:1px solid var(--border,#e5e7eb)}
+.reb-sec:last-of-type{border-bottom:none}
+.case-stack{display:flex;flex-direction:column;gap:1.25rem;margin-top:1.2rem}
+.case-card{border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:1.2rem 1.35rem;background:#fff;display:flex;flex-direction:column;gap:.7rem}
+.case-card.pos{border-left:4px solid #4f46e5}
+.case-card.neg{border-left:4px solid #b45309}
+.case-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem}
+.case-head h3{margin:0;font-size:1.08rem}
+.pill{display:inline-block;padding:.2rem .62rem;border-radius:999px;font-size:.76rem;font-weight:600;letter-spacing:.01em}
+.pill.pos{background:#eef2ff;color:#3730a3}
+.pill.neg{background:#fef3c7;color:#92400e}
+.case-metrics{font-size:.89rem;color:#1f2937;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:.58rem .8rem;line-height:1.52}
+.case-card p{margin:0;font-size:.93rem;line-height:1.62;color:#374151}
+.code-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:.85rem;margin-top:.15rem}
+.code-pane{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.code-label{font-size:.74rem;font-weight:600;color:#4b5563;text-transform:uppercase;letter-spacing:.04em}
+.code-label.high{color:#4338ca}
+.code-label.low{color:#0f766e}
+pre.snip{margin:0;padding:.75rem .9rem;background:#0f172a;color:#e2e8f0;border-radius:8px;font-size:.77rem;line-height:1.48;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+.reb-table-wrap{overflow-x:auto;margin-top:1rem}
+table.reb-table{width:100%;border-collapse:collapse;font-size:.9rem;background:#fff}
+table.reb-table th,table.reb-table td{padding:.6rem .75rem;border-bottom:1px solid #e5e7eb;text-align:left;vertical-align:top}
+table.reb-table th{background:#f9fafb;font-weight:600;color:#111827;white-space:nowrap}
+table.reb-table tr.hi-row td{background:#f5f3ff;font-weight:600}
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.85rem;margin-top:1rem}
+.kpi-box{border:1px solid #e5e7eb;border-radius:10px;padding:.85rem 1rem;background:#fff}
+.kpi-box strong{display:block;font-size:1.38rem;color:#111827}
+.kpi-box span{font-size:.82rem;color:#4b5563}
+.note-box{margin-top:1rem;padding:.85rem 1rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:.9rem;line-height:1.6;color:#334155}
+.reb-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.1rem}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><nav class="nav-shell" aria-label="Main navigation">
+<a class="brand" href="index.html"><img src="assets/favicon.svg" width="30" height="30" alt="">TileWeave</a>
+<div class="nav-links" id="nav-links"><a href="index.html">Main Page</a><a href="#h200-study">H200 Study</a><a href="#taxonomy">Taxonomy</a><a href="#positive-cases">Positive Cases</a><a href="#negative-cases">Negative Cases</a><a href="#stats-overhead">Stats &amp; Overhead</a><a href="#clarifications">Methodology</a></div>
+</nav></header>
+
+<main id="main">
+<section class="reb-hero container">
+<div class="eyebrow"><span class="status-dot"></span> REBUTTAL SUPPLEMENTARY MATERIALS</div>
+<h1>Detailed Evidence, Dual-Language Case Studies &amp; Methodology Clarifications</h1>
+<p class="reb-sub">This page consolidates the detailed tables, dual-language source-code excerpts (High-level TileLang paired with Low-level HIP / Ascend C / CUDA), statistical tests, and methodology verifications referenced in our author response. All statistics align verbatim with the downloadable CSVs and kernel bundles on this site.</p>
+<div class="reb-toc">
+<a href="#h200-study">01 · NVIDIA H200 Generalization (53 Ops)</a>
+<a href="#taxonomy">02 · 50-Workload Taxonomy</a>
+<a href="#positive-cases">03 · Positive Cases (5)</a>
+<a href="#negative-cases">04 · Negative &amp; Boundary Cases (4)</a>
+<a href="#stats-overhead">05 · Significance, Timing CV &amp; Overhead</a>
+<a href="#clarifications">06 · KDA, Random Calibration &amp; RQ4</a>
+</div>
+</section>
+
+<!-- SECTION 1: H200 -->
+<section class="container reb-sec" id="h200-study">
+<div class="section-heading"><div><span class="section-kicker">01 / GENERALIZATION TO MATURE CUDA &amp; EXPERT BASELINES</span><h2>NVIDIA H200 TileOPs 53-Operator Study (CUDA)</h2></div><a class="text-link" href="downloads/h200-tileops.zip" download>Download h200-tileops.zip ↓</a></div>
+<p class="section-intro">To assess generality beyond PyTorch eager baselines and AMD/Ascend ecosystems, we evaluated TileWeave on <strong>53 unique operators across all five families of TileOPs</strong> on NVIDIA H200 (CUDA), comparing directly against expert-written stock TileLang kernels.</p>
+<div class="kpi-strip">
+<div class="kpi-box"><strong>1.242×</strong><span>Arithmetic mean speedup</span></div>
+<div class="kpi-box"><strong>1.204×</strong><span>Geometric mean speedup</span></div>
+<div class="kpi-box"><strong>1.090×</strong><span>Median speedup</span></div>
+<div class="kpi-box"><strong>50 / 53 (94.3%)</strong><span>Faster than stock (&gt;1.00×)</span></div>
+<div class="kpi-box"><strong>32 / 53 (60.4%)</strong><span>Gain ≥ 5% (≥1.05×)</span></div>
+</div>
+<div class="reb-table-wrap">
+<table class="reb-table">
+<thead><tr><th>Operator Family (Stratum)</th><th>Ops</th><th>Arith. Mean</th><th>Geomean</th><th>Median</th><th>&gt;1.00×</th><th>≥1.05×</th></tr></thead>
+<tbody>
+<tr><td><code>S1_compute</code></td><td>13</td><td>1.309×</td><td>1.230×</td><td>1.025×</td><td>12 / 13 (92.3%)</td><td>6 / 13 (46.2%)</td></tr>
+<tr><td><code>S2_attention</code></td><td>10</td><td>1.223×</td><td>1.177×</td><td>1.068×</td><td>10 / 10 (100.0%)</td><td>6 / 10 (60.0%)</td></tr>
+<tr><td><code>S3_ssm_linear</code></td><td>10</td><td><strong>1.347×</strong></td><td><strong>1.335×</strong></td><td><strong>1.391×</strong></td><td>10 / 10 (100.0%)</td><td>9 / 10 (90.0%)</td></tr>
+<tr><td><code>S4_reduction_norm_quant</code></td><td>12</td><td>1.186×</td><td>1.167×</td><td>1.075×</td><td>12 / 12 (100.0%)</td><td>7 / 12 (58.3%)</td></tr>
+<tr><td><code>S5_memory_transform</code></td><td>8</td><td>1.112×</td><td>1.104×</td><td>1.044×</td><td>6 / 8 (75.0%)</td><td>4 / 8 (50.0%)</td></tr>
+<tr class="hi-row"><td>Overall (53 unique operators)</td><td>53</td><td>1.242×</td><td>1.204×</td><td>1.090×</td><td>50 / 53 (94.3%)</td><td>32 / 53 (60.4%)</td></tr>
+</tbody>
+</table>
+</div>
+<div class="reb-actions">
+<a class="button primary" href="downloads/h200-tileops.zip" download>Download full H200 CSVs &amp; multi-iteration kernels ↓</a>
+<a class="button" href="index.html#h200">View interactive H200 showcase on main page ↗</a>
+</div>
+</section>
+
+<!-- SECTION 2: TAXONOMY -->
+<section class="container reb-sec" id="taxonomy">
+<div class="section-heading"><div><span class="section-kicker">02 / WORKLOAD CHARACTERIZATION</span><h2>How 200 Pairs Aggregate to 50 Workloads (3% Tie Margin)</h2></div><a class="text-link" href="downloads/seed-results.csv" download>Verify in seed-results.csv ↓</a></div>
+<p class="section-intro">Following Table 1's equal-weight protocol: (1) for each of the 200 <code>(workload, configuration)</code> pairs, we average each method's 5 independent seeds; (2) for each of the 50 workloads, we take the equal-weight mean across all four <code>(platform, model)</code> configurations; (3) we assign each workload to the simplest strategy within a <strong>3% tie margin</strong> of full <code>AKO+TileWeave</code> (<code>1.03 × S_base ≥ S_TileWeave</code>).</p>
+<div class="reb-table-wrap">
+<table class="reb-table">
+<thead><tr><th>Minimal Sufficient Strategy</th><th>Criterion (Sequential, 3% Margin)</th><th>50 Workloads</th><th>200 Pairs</th><th>Representative Workloads</th></tr></thead>
+<tbody>
+<tr><td><strong>1. Single-level sufficed</strong></td><td><code>max(High-only, Low-only)</code> within 3% of TileWeave</td><td><strong>5 / 50 (10%)</strong></td><td>52 / 200 (26%)</td><td><code>12_VGG19</code>, <code>29_SwinMLP</code>, <code>39_GRU</code>, <code>3_DeepNarrowMLP</code>, <code>44_MiniGPTBlock</code></td></tr>
+<tr><td><strong>2. Fixed High-to-Low sufficed</strong></td><td>Single-level &gt;3% behind, but <code>AKO-Fixed</code> within 3%</td><td><strong>12 / 50 (24%)</strong></td><td>26 / 200 (13%)</td><td><code>19_MobileNetV1</code>, <code>30_SwinTransformerV2</code>, <code>17_SqueezeNetFireModule</code>, <code>1_MLP</code>, <code>5_AlexNet</code></td></tr>
+<tr><td><strong>3a. Dynamic switching alone</strong></td><td>Single &amp; Fixed &gt;3% behind; <code>w/o Tree</code> within 3%</td><td><strong>13 / 50 (26%)</strong></td><td>48 / 200 (24%)</td><td><code>43_MinGPTCausalAttention</code> and workloads gaining from adaptive Lower/Rollback without needing branch reuse</td></tr>
+<tr><td><strong>3b. Dynamic switching + branch reuse</strong></td><td><code>TileWeave &gt; 1.03 × (w/o Tree)</code></td><td><strong>20 / 50 (40%)</strong></td><td>74 / 200 (37%)</td><td><code>13_DenseNet121TransitionLayer</code>, <code>49_Mamba2ReturnFinalState</code>, <code>6_GoogleNetInceptionModule</code>, <code>28_VisionTransformer</code>, <code>10_ResNet101</code></td></tr>
+<tr class="hi-row"><td>Dynamic switching total (3a + 3b)</td><td>Outperforms both single-level and Fixed by &gt;3%</td><td>33 / 50 (66%)</td><td>122 / 200 (61%)</td><td>Two-thirds of all 50 KernelBench Level 3 workloads</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- SECTION 3: POSITIVE CASES (5) -->
+<section class="container reb-sec" id="positive-cases">
+<div class="section-heading"><div><span class="section-kicker">03 / POSITIVE CASE STUDIES (5 CASES ACROSS AMD, ASCEND &amp; H200)</span><h2>How Cross-Level Navigation Combines High-Level Structure with Low-Level Control</h2></div></div>
+<p class="section-intro">Each case below shows how TileWeave coordinates edits across High-level TileLang and Low-level native code (HIP C++, Ascend C, or Hopper CUDA) based on profiling evidence.</p>
+
+<div class="case-stack">
+<!-- POS 1 -->
+<article class="case-card pos">
+<div class="case-head"><h3>1. AMD Positive A · MinGPT (Fig. 4C)</h3><span class="pill pos">Rollback + Cross-Branch Kernel Reuse</span></div>
+<div class="case-metrics"><strong>Measured progression:</strong> Hand-tuned Low incumbent <strong>10.062×</strong> (4.468 ms) → restored High restructuring <strong>8.333×</strong> (5.394 ms) → re-lowered with reused Low attention <strong>10.382×</strong> (4.330 ms) → final <strong>10.864×</strong> (High-only terminated at 1.264×).</div>
+<p><strong>Optimization process:</strong> After hand-tuning the Low-level HIP causal attention kernel, profiling revealed that a standalone <code>fp32→fp16</code> activation cast kernel had become a residual bottleneck. The agent rolled back to an earlier retained High-level TileLang candidate and inlined the cast directly into the QKV projection's shared-memory staging, eliminating the standalone cast kernel (6 kernels reduced to 5). Although the edited High candidate was still slower than the Low incumbent, re-lowering and grafting the previously optimized HIP attention kernel from the earlier Low branch immediately surpassed both parent branches.</p>
+<div class="code-pair">
+<div class="code-pane">
+<div class="code-label high">High · TileLang (inlined fp32→fp16 cast in QKV projection)</div>
+<pre class="snip">@tilelang.jit(out_idx=[3], target='hip', execution_backend='cython')
+def linear(N: int, out_dtype: str, in_dtype: str="float16",
+           BM: int=128, BN: int=128, BK: int=64):
+    @T.prim_func
+    def main(X: T.Tensor((128,512,768), in_dtype),
+             W: T.Tensor((N,768), 'float16'),
+             B: T.Tensor((N,), 'float32'),
+             Y: T.Tensor((128,512,N), out_dtype)):
+        with T.Kernel(65536//BM, T.ceildiv(N,BN), threads=256) as (bm, bn):
+            a = T.alloc_shared((BM, BK), 'float16')
+            b = T.alloc_shared((BN, BK), 'float16')
+            c = T.alloc_fragment((BM, BN), 'float32')
+            for k in T.Pipelined(768//BK, num_stages=2):
+                for i, j in T.Parallel(BM, BK):
+                    a[i, j] = X[bm//(512//BM), (bm%(512//BM))*BM+i, k*BK+j]
+                T.gemm(a, b, c, transpose_B=True)</pre>
+</div>
+<div class="code-pane">
+<div class="code-label low">Low · HIP C++ (reused hand-tuned causal attention across branches)</div>
+<pre class="snip">extern "C" __global__ void __launch_bounds__(256)
+main_kernel(half_t* __restrict__ Q, half_t* __restrict__ Y) {
+  extern __shared__ __align__(1024) uchar buf_dyn_shmem[];
+  void* q = ((void*)((char*)buf_dyn_shmem + 0));
+  void* k = ((void*)((char*)buf_dyn_shmem + 12288));
+  void* v = ((void*)((char*)buf_dyn_shmem + 0));     // shared slot reuse
+  void* p = ((void*)((char*)buf_dyn_shmem + 12288));
+  float m[8], l[8], o[24], s[16], old[8];            // register-resident softmax
+  // Grafted verbatim into the new 5-kernel lowered pipeline,
+  // reducing end-to-end latency from 4.468 ms to 4.330 ms.</pre>
+</div>
+</div>
+</article>
+
+<!-- POS 2 -->
+<article class="case-card pos">
+<div class="case-head"><h3>2. AMD Positive B · 8_ResNetBasicBlock</h3><span class="pill pos">Rollback Layout + Fused Conv &amp; gfx12 WMMA</span></div>
+<div class="case-metrics"><strong>AMD Mean (seed-results.csv):</strong> AKO+TileWeave <strong>2.983×</strong> vs. AKO-High-only <strong>2.684×</strong> (+11.1%) &amp; AKO-Low-only <strong>1.936×</strong> (+54.1%).</div>
+<p><strong>Optimization process:</strong> Pure High-level search remained split across separate TileLang convolution kernels, forcing intermediate feature maps through global memory; pure Low-level search lacked high-level matrix-tiling scaffolding. TileWeave first lowered a two-stage convolution pipeline, then rolled back to High to restructure NHWC weight packing once Low-level gains plateaued. After re-lowering to HIP, the agent fused <code>conv1 + ReLU + conv2 + residual</code> into a single shared-memory kernel and switched inner matrix tiles to native <code>gfx12</code> WMMA instructions.</p>
+<div class="code-pair">
+<div class="code-pane">
+<div class="code-label high">High · TileLang (separate conv1 writes intermediate Y to global memory)</div>
+<pre class="snip">def first_kernel(B, H, W, CI, CO, S):
+    @T.prim_func
+    def main(X: T.Tensor((B,CI,H,W), 'float32'),
+             K: T.Tensor((CO,CI,3,3), 'float32'), ...,
+             Y: T.Tensor((B,OH+2,OW+2,CO), 'float16')):
+        with T.Kernel(T.ceildiv(P,64), T.ceildiv(CO,64), threads=128) as (bp, bc):
+            AS = T.alloc_shared((64,32), 'float16')
+            BS = T.alloc_shared((32,64), 'float16')
+            for kk in T.serial(T.ceildiv(CI*9, 32)):
+                T.gemm(AS, BS, a)
+            Y[p//(OH*OW), p//OW%OH+1, p%OW+1, c] = T.max(
+                (a[i,j] - M[c]) * T.rsqrt(D[c] + 1e-5) * G[c] + V[c], 0)</pre>
+</div>
+<div class="code-pane">
+<div class="code-label low">Low · HIP C++ (weight packing + single-kernel on-chip fusion + WMMA)</div>
+<pre class="snip">extern "C" __global__ void pack_weights(const float* W, half_t* P, const float* W1) {
+  int j = blockIdx.x * 256 + threadIdx.x;
+  if (j &lt; 36864) { int tap=j/4096, oc=j/16%64, ic=(j/1024%4)*16+j%16; P[j]=(half_t)W[(oc*64+ic)*9+tap]; }
+}
+extern "C" __global__ __launch_bounds__(256) void main_kernel(float* __restrict__ X, ...) {
+  extern __shared__ __align__(1024) unsigned char mem[];
+  half_t* H = (half_t*)mem;   // conv1 output stays on chip for conv2
+  for (int m = 0; m &lt; 3; ++m)
+    for (int j = 0; j &lt; 2; ++j)
+      first[m][j] = __builtin_amdgcn_wmma_f16_16x16x16_f16_w32_gfx12(av[m], bv[j], first[m][j]);
+  __syncthreads();
+  H[row*64 + (oc ^ ((row&amp;7)*8))] = (half_t)(in_bounds ? fmaxf(first[m][j][g]*0.999995f, 0.f) : 0.f);
+}</pre>
+</div>
+</div>
+</article>
+
+<!-- POS 3 -->
+<article class="case-card pos">
+<div class="case-head"><h3>3. Ascend Positive A · 50_ReLUSelfAttention</h3><span class="pill pos">High-Precision Scaffold + Cube–Vector Ping-Pong</span></div>
+<div class="case-metrics"><strong>Ascend (seed-results.csv):</strong> Ascend / Astra <strong>3.60×</strong> vs. High <strong>3.17×</strong> (+13.6%) &amp; Low <strong>1.85×</strong> (+94.6%); Ascend / DeepSeek Flash <strong>2.09×</strong> vs. High <strong>1.62×</strong> (+29.0%) &amp; Low <strong>1.53×</strong> (+36.6%).</div>
+<p><strong>Optimization process:</strong> The agent first used High-level TileLang-Ascend to establish correctness and a dual-<code>fp16</code> precision-preserving dataflow scaffold. After lowering to Ascend C, profiling exposed serialization between DaVinci Cube (AIC) matrix units and Vector (AIV) activation units. In Low-level Ascend C, the agent wrote explicit odd/even ping-pong cross-core synchronization (<code>CrossCoreSetFlag</code> / <code>CrossCoreWaitFlag</code>), overlapping QK<sup>T</sup> matrix multiplication with scaling, ReLU, and causal masking—surpassing High-level DSL limits while avoiding Low-only's high from-scratch failure rate.</p>
+<div class="code-pair">
+<div class="code-pane">
+<div class="code-label low">Low · Ascend C (AIC Cube stage · odd/even ping-pong producer)</div>
+<pre class="snip">if (next &lt;= row) {
+  tl::ascend::copy_l1_to_l0a&lt;float,128,64&gt;(qa, q, 128, 64);
+  tl::ascend::copy_l1_to_l0b&lt;float,1024,64,true&gt;(kb, k[next*1024], 64, 128);
+  tl::ascend::mma&lt;float,float,128,128&gt;(qa, kb, score, true, 64, 128);
+  tl::ascend::copy_l0c_to_gm&lt;...&gt;(S[(core*2 + next%2)*16384], score, 128, 128, 128, 0);
+  if (next % 2 == 0) CrossCoreSetFlag&lt;2, PIPE_FIX&gt;(0);
+  else               CrossCoreSetFlag&lt;2, PIPE_FIX&gt;(1);
+}
+if (j &gt;= 0) {
+  if (j % 2 == 0) CrossCoreWaitFlag(2); else CrossCoreWaitFlag(3);
+  tl::ascend::gemm_v0&lt;float,float,128,64,128,false,true,64&gt;(a, val, out, ba, bb, j==0);
+}</pre>
+</div>
+<div class="code-pane">
+<div class="code-label low">Low · Ascend C (AIV Vector stage · overlapped scale, ReLU &amp; causal mask)</div>
+<pre class="snip">if ASCEND_IS_AIV {
+  for (int j = 0; j &lt;= row; j++) {
+    if (j % 2 == 0) CrossCoreWaitFlag(0); else CrossCoreWaitFlag(1);
+    tl::ascend::copy_gm_to_ub&lt;float,128,64&gt;(
+        x, S[(core*2 + j%2)*16384 + sub*8192], 128, 64, 128, 0.0f);
+    PipeBarrier&lt;PIPE_ALL&gt;();
+    Muls(x, x, 0.125f, 8192); PipeBarrier&lt;PIPE_V&gt;();
+    Maxs(x, x, 0.0f, 8192);   PipeBarrier&lt;PIPE_ALL&gt;();
+    if (j == row) { Mul(x, x, r, 8192); PipeBarrier&lt;PIPE_ALL&gt;(); }
+    tl::ascend::copy_ub_to_gm&lt;float,128,64&gt;(AH[(core*2 + j%2)*16384 + sub*8192], x, ...);
+    if (j % 2 == 0) CrossCoreSetFlag&lt;2, PIPE_MTE3&gt;(2);
+    else            CrossCoreSetFlag&lt;2, PIPE_MTE3&gt;(3);
+  }
+}</pre>
+</div>
+</div>
+</article>
+
+<!-- POS 4 -->
+<article class="case-card pos">
+<div class="case-head"><h3>4. Ascend Positive B · 13_DenseNet121TransitionLayer</h3><span class="pill pos">High-Level Algebraic Reordering + Low-Level UB Tiling</span></div>
+<div class="case-metrics"><strong>Ascend (seed-results.csv):</strong> Ascend / Astra <strong>17.82×</strong> vs. Low <strong>14.48×</strong> (+23.1%) &amp; High <strong>1.51×</strong>; Ascend / DeepSeek Flash <strong>10.11×</strong> vs. Low <strong>9.14×</strong> (+10.6%) &amp; High <strong>1.48×</strong>.</div>
+<p><strong>Optimization process:</strong> Exploiting linearity at the High level (TileLang-Ascend), the agent fused and reordered <code>BatchNorm + ReLU + 2×2 AvgPool</code> ahead of the <code>1×1</code> convolution, immediately shrinking the downstream Cube GEMM spatial dimensions by 4× while splitting activations into dual-<code>fp16</code> (high + residual low) tensors for accuracy. After lowering into a compact 3-kernel Ascend C pipeline, Low-level tuning refined Vector UB tiling (8192 / 4096 / 2048 elements) and memory pipelining to capture both the algorithmic 4× FLOP reduction and DaVinci hardware efficiency.</p>
+<div class="code-pair">
+<div class="code-pane">
+<div class="code-label high">High · TileLang-Ascend (algebraic reordering &amp; parameter folding scaffold)</div>
+<pre class="snip">N, C, H, W = 128, 32, 256, 256
+CO, HO, WO = 64, 128, 128   # 2x2 AvgPool moved ahead of 1x1 Conv (4x fewer GEMM rows)
+
+@tilelang.jit(out_idx=[-2, -1])
+def prologue(C, CO, eps, dtype="float"):
+    @T.prim_func
+    def main(bn_w: T.Tensor((C,), dtype), bn_b: T.Tensor((C,), dtype),
+             mn: T.Tensor((C,), dtype), vr: T.Tensor((C,), dtype),
+             wt: T.Tensor((CO, C), dtype),
+             sc: T.Tensor((2 * C,), dtype), wt16: T.Tensor((CO, C), "float16")):
+        with T.Kernel(1, is_npu=True) as (cid, vid):
+            with T.Scope("V"):
+                # Pre-fold BN scale/bias and pack weights for downstream Cube GEMM</pre>
+</div>
+<div class="code-pane">
+<div class="code-label low">Low · Ascend C (UB 8192/4096/2048 tiling + fused BN/ReLU/AvgPool + dual-fp16)</div>
+<pre class="snip">KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);
+auto z  = ascend_ub.GetWithOffset&lt;float&gt;(8192, 256);
+auto e  = ascend_ub.GetWithOffset&lt;float&gt;(4096, 65792);
+auto qh = ascend_ub.GetWithOffset&lt;half&gt;(2048, 106752);
+auto ql = ascend_ub.GetWithOffset&lt;half&gt;(2048, 127232);
+AscendC::Muls(z[0], z[0], sc_ub.GetValue((cid % 64) / 2), 8192);
+AscendC::Adds(z[0], z[0], sc_ub.GetValue(((cid % 64) / 2) + 32), 8192);
+AscendC::Relu(r[0], z[0], 8192);
+tl::ascend::GatherMask&lt;float&gt;(e[0], r[0], 1);
+tl::ascend::GatherMask&lt;float&gt;(o[0], r[0], 2);
+AscendC::Add(e[0], e[0], o[0], 4096);          // 2x2 AvgPool before 1x1 Conv
+AscendC::Cast(qh[0], q[0], AscendC::RoundMode::CAST_NONE, 2048);
+AscendC::Sub(qr[0], q[0], qb[0], 2048);        // residual low fp16 plane
+AscendC::Cast(ql[0], qr[0], AscendC::RoundMode::CAST_NONE, 2048);</pre>
+</div>
+</div>
+</article>
+
+<!-- POS 5 -->
+<article class="case-card pos">
+<div class="case-head"><h3>5. NVIDIA H200 Positive · SSDChunkScanFwdOp</h3><span class="pill pos">Non-Monotonic Rollback → Hopper wgmma</span></div>
+<div class="case-metrics"><strong>H200 TileOPs (h200-tileops.zip):</strong> <strong>1.50×</strong> vs. expert-written stock TileLang kernel (<code>28 High / 16 Low</code> evaluations).</div>
+<p><strong>Optimization process:</strong> Against the expert-written TileOPs baseline on NVIDIA H200, initial Low-level CUDA tuning stalled on chunk-scan tiling. The agent rolled back to High-level TileLang to redesign the swizzled shared-memory layouts and multi-stage pipelining, then re-lowered to Hopper CUDA to schedule explicit <code>wgmma_ss</code> warpgroup matrix instructions and operand fences.</p>
+<div class="code-pair">
+<div class="code-pane">
+<div class="code-label high">High · TileLang (rollback layout &amp; pipelined chunk scan)</div>
+<pre class="snip">c_tile = T.alloc_shared((block_l, block_n), dtype)
+state_tile = T.alloc_shared((block_n, block_p), dtype)
+T.annotate_layout({
+    c_tile: tilelang.layout.make_swizzled_layout(c_tile),
+    state_tile: tilelang.layout.make_swizzled_layout(state_tile),
+})
+for n_blk in T.Pipelined(T.ceildiv(N, block_n), num_stages=num_stages):
+    for ll, nn in T.Parallel(block_l, block_n):
+        c_tile[ll, nn] = T.if_then_else(
+            (l_abs &lt; Q) and (n_abs &lt; N), C_mat[bz, chunk_start+safe_l, bg, safe_n_c], T.cast(T.float32(0.0), dtype))
+    T.gemm(c_tile, state_tile, hist_acc)</pre>
+</div>
+<div class="code-pane">
+<div class="code-label low">Low · Hopper CUDA (explicit wgmma_ss &amp; warpgroup fences)</div>
+<pre class="snip">tl::cp_async_wait&lt;0&gt;(); __syncthreads();
+tl::warpgroup_fence_operand(hist_acc, 32);
+tl::warpgroup_arrive(); tl::fence_proxy_async();
+#pragma unroll
+for (int half = 0; half &lt; 2; ++half) {
+  tl::GmmaDescriptor a, b;
+  tl::initialize_wgmma_descriptor&lt;1, 1, 64&gt;(a, reinterpret_cast&lt;bfloat16_t*&gt;(c_tile) + half * 4096);
+  tl::initialize_wgmma_descriptor&lt;1, 1, 64&gt;(b, reinterpret_cast&lt;bfloat16_t*&gt;(state_tile) + half * 4096);
+  for (int k = 0; k &lt; 4; ++k)
+    tl::wgmma_ss&lt;tl::DataType::kBFloat16, tl::DataType::kBFloat16, tl::DataType::kFloat32,
+                 64, 64, 16, false, false, 1, 1&gt;(uint64_t(a + 2*k), uint64_t(b + 2*k),
+                 reinterpret_cast&lt;uint32_t*&gt;(hist_acc), half &gt; 0 || k &gt; 0);
+}
+tl::warpgroup_commit_batch(); tl::warpgroup_wait&lt;0&gt;();
+tl::warpgroup_fence_operand(hist_acc, 32);</pre>
+</div>
+</div>
+</article>
+</div>
+</section>
+
+<!-- SECTION 4: NEGATIVE CASES (4) -->
+<section class="container reb-sec" id="negative-cases">
+<div class="section-heading"><div><span class="section-kicker">04 / NEGATIVE &amp; BOUNDARY CASE STUDIES (4 REGIMES)</span><h2>When Dynamic Cross-Level Switching Yields Limited Benefit</h2></div><a class="text-link" href="downloads/results.zip" download>Verify in paired_workload_effects.csv ↓</a></div>
+<p class="section-intro">Matching our applicability criteria, four distinct regimes illustrate where single-level search, fixed lowering, or hardware rooflines leave little headroom for dynamic cross-level switching.</p>
+
+<div class="case-stack">
+<!-- NEG 1 -->
+<article class="case-card neg">
+<div class="case-head"><h3>6. AMD Negative (High-Only Wins) · 3_DeepNarrowMLP</h3><span class="pill neg">Premature Lowering on Regular GEMM Stack</span></div>
+<div class="case-metrics"><strong>Measured (seed-results.csv):</strong> 4-config mean TileWeave <strong>1.684×</strong> vs. AKO-High-only <strong>1.828×</strong> (-7.9%); AMD / DeepSeek Flash <strong>3.149×</strong> vs. AKO-High-only <strong>5.077×</strong> (-38.0%).</div>
+<p><strong>Analysis:</strong> A deep stack of narrow <code>nn.Linear + nn.ReLU</code> layers already maps cleanly onto High-level TileLang's <code>T.gemm</code> and fused ReLU epilogue primitives. Lowering prematurely into a hand-written HIP GEMM wrapper (<code>ctypes</code> + <code>launch_gemm</code>) incurred higher compilation and tuning latency without beating compiler-scheduled WMMA tiling, diluting the High-level tiling budget.</p>
+<div class="code-pane">
+<div class="code-label low">Low · Python/ctypes wrapper around hand-written HIP GEMM (higher iteration overhead)</div>
+<pre class="snip">_LIB = ctypes.CDLL(str(_compile()))
+_LIB.launch_gemm.restype = ctypes.c_int
+_LIB.launch_gemm.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p,
+                             ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int,
+                             ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]
+_LIB.launch_to_half.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_long, ctypes.c_void_p]
+_LIB.launch_mlp.argtypes = [..., ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p]</pre>
+</div>
+</article>
+
+<!-- NEG 2 -->
+<article class="case-card neg">
+<div class="case-head"><h3>7. Ascend Negative (Low-Only Wins) · 8_ResNetBasicBlock</h3><span class="pill neg">High-Level DSL Primitive Gap on Ascend</span></div>
+<div class="case-metrics"><strong>Ascend Mean (seed-results.csv):</strong> TileWeave <strong>1.652×</strong> vs. AKO-High-only <strong>1.236×</strong> (+33.7%) &amp; AKO-Low-only <strong>2.062×</strong> (-19.9%).</div>
+<p><strong>Analysis:</strong> Unlike AMD, TileLang-Ascend lacked native fused <code>Conv2d + BN + Residual</code> primitives, forcing High-level attempts into separate padding, packing, and multi-stage GEMM kernels. TileWeave spent its early budget debugging constrained High-level builds before lowering, whereas <code>AKO-Low-only</code> immediately authored a compact single-file Ascend C kernel using hardware <code>DataCopyPad</code> and <code>KERNEL_TYPE_AIV_ONLY</code> vector fusion, avoiding early High-level overhead.</p>
+<div class="code-pane">
+<div class="code-label low">Low · Ascend C (direct hardware DataCopyPad &amp; compact AIV fusion from start)</div>
+<pre class="snip">KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
+AscendC::DataCopyExtParams copyParams{height, width * sizeof(float), 0, 0, 0};
+AscendC::DataCopyPadExtParams&lt;float&gt; padParams{true, 1, 1, 0.0f};
+AscendC::DataCopyPad(xLocal, xGm[offset], copyParams, padParams);  // hardware padding, no pad kernel</pre>
+</div>
+</article>
+
+<!-- NEG 3 -->
+<article class="case-card neg">
+<div class="case-head"><h3>8. Main-Cohort Negative (Fixed / Random Win) · 19_MobileNetV1</h3><span class="pill neg">Regular Linear Pipeline · Single-Chain Low Tuning</span></div>
+<div class="case-metrics"><strong>4-Config Mean (paired_workload_effects.csv):</strong> TileWeave <strong>8.81×</strong> (43.2 min) vs. <strong>AKO-Fixed 11.41×</strong> (-22.8%, 54.0 min) &amp; <strong>Random 13.26×</strong> (-33.6%); ablations <code>w/o Diagnosis</code> 14.01×, <code>w/o Scheduling</code> 11.26×.<br><strong>AMD / Astra:</strong> TileWeave 19.66× (19.4 evals) vs. AKO-Fixed 21.51× (32.0 evals).</div>
+<p><strong>Analysis:</strong> MobileNetV1 is a linear chain of 13 uniform <code>3×3 depthwise + 1×1 pointwise</code> conv-BN-ReLU blocks with no residual branches or cross-level fusion ambiguity. Once High settles BN+ReLU folding and NHWC layout, further gains come almost entirely from uninterrupted Low-level micro-kernel tuning (single-LDS register prefetching, FP16 intermediate feature maps, vectorized depthwise loads, and gfx12 WMMA). Committing all post-lowering budget to one Low chain (<code>AKO-Fixed</code>) outperforms rolling back to High.</p>
+<div class="code-pair">
+<div class="code-pane">
+<div class="code-label high">Workload structure · 13 uniform linear depthwise-separable blocks</div>
+<pre class="snip">def conv_dw(inp, oup, stride):
+    return nn.Sequential(
+        nn.Conv2d(inp, inp, 3, stride, 1, groups=inp, bias=False),
+        nn.BatchNorm2d(inp), nn.ReLU(inplace=True),
+        nn.Conv2d(inp, oup, 1, 1, 0, bias=False),
+        nn.BatchNorm2d(oup), nn.ReLU(inplace=True),
+    )
+# 13 sequential blocks: 32-&gt;64-&gt;128-&gt;256-&gt;512(x6)-&gt;1024 + AvgPool2d(7)</pre>
+</div>
+<div class="code-pane">
+<div class="code-label low">Low · HIP C++ (sustained single-chain prefetch + gfx12 WMMA tuning)</div>
+<pre class="snip">__global__ __launch_bounds__(128) void point(
+    const _Float16* __restrict__ X, const _Float16* __restrict__ W, ...) {
+  __shared__ _Float16 a[BM][BK+8], b[BN][BK+8];
+  for (int kb = 0; kb &lt; I; kb += BK) {
+    __syncthreads();
+    H8 nextA[BM*BK/1024], nextB[BN*BK/1024];  // single-LDS register prefetch
+    for (int k = 0; k &lt; BK; k += 16)
+      acc[i][j] = __builtin_amdgcn_wmma_f32_16x16x16_f16_w32_gfx12(av[i], bv[j], acc[i][j]);
+    __syncthreads();
+    *reinterpret_cast&lt;H8*&gt;(&amp;a[z/BK][z%BK]) = nextA[t];
+    *reinterpret_cast&lt;H8*&gt;(&amp;b[z/BK][z%BK]) = nextB[t];
+  }
+}</pre>
+</div>
+</div>
+</article>
+
+<!-- NEG 4 -->
+<article class="case-card neg">
+<div class="case-head"><h3>9. NVIDIA H200 Negative (Memory-Bandwidth Roofline) · RoPELlama31FwdOp</h3><span class="pill neg">HBM Bandwidth Saturation</span></div>
+<div class="case-metrics"><strong>H200 TileOPs (h200_tileops_53ops.csv):</strong> <strong>0.999×</strong> (52.192 µs vs. stock 52.128 µs); <code>S5_memory_transform</code> has the lowest family mean (1.112×, including <code>ReciprocalFwdOp</code> 1.000×).</div>
+<p><strong>Analysis:</strong> Pure elementwise rotary positional embedding performs only 2 FMAs per 4 global memory accesses. Because the stock expert TileLang kernel already saturates H200 HBM bandwidth, neither High-level restructuring nor Low-level CUDA rewriting can exceed the physical memory-bandwidth ceiling.</p>
+<div class="code-pane">
+<div class="code-label low">Elementwise rotary transform (2 FMAs per 4 global memory ops · bandwidth-bound)</div>
+<pre class="snip">float x0 = q[idx0], x1 = q[idx1];
+float c  = cos_table[pos * half_dim + d], s = sin_table[pos * half_dim + d];
+out[idx0] = fmaf(x0, c, -x1 * s);   // stock expert kernel already saturates HBM bandwidth
+out[idx1] = fmaf(x0, s,  x1 * c);</pre>
+</div>
+</article>
+</div>
+</section>
+
+<!-- SECTION 5: STATS, TIMING CV & OVERHEAD -->
+<section class="container reb-sec" id="stats-overhead">
+<div class="section-heading"><div><span class="section-kicker">05 / STATISTICAL RIGOR, STABILITY &amp; OVERHEAD</span><h2>Paired Bootstrap Tests, Fixed-Kernel Timing CV &amp; Tool Cost</h2></div><a class="text-link" href="downloads/results.zip" download>Download results.zip ↓</a></div>
+
+<div class="reb-table-wrap">
+<table class="reb-table">
+<thead><tr><th>Paired Comparison (50 Workloads × 4 Configs)</th><th>Mean Speedup</th><th>Mean Diff.</th><th>Relative Gain</th><th>95% Workload-Bootstrap CI</th><th>Wilcoxon <em>p</em></th></tr></thead>
+<tbody>
+<tr><td><code>AKO+TileWeave</code> vs. <code>AKO-Random</code></td><td>4.836× vs. 3.748×</td><td>+1.088×</td><td><strong>+29.0%</strong></td><td><code>[+0.590, +1.628]</code></td><td><code>&lt; 0.001</code></td></tr>
+<tr><td><code>AKO+TileWeave</code> vs. <code>AKO-Fixed</code></td><td>4.836× vs. 3.741×</td><td>+1.095×</td><td><strong>+29.3%</strong></td><td><code>[+0.628, +1.626]</code></td><td><code>&lt; 0.001</code></td></tr>
+<tr><td><code>KDA+TileWeave</code> vs. <code>KDA</code></td><td>4.425× vs. 2.615×</td><td>+1.810×</td><td><strong>+69.2%</strong></td><td><code>[+1.433, +2.235]</code></td><td><code>&lt; 0.001</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="note-box">
+<strong>Hardware Timing Stability (Fixed-Kernel Timing CV vs. Across-Seed Search CV):</strong> Across 10 representative workloads × 30 independent timing blocks on fixed generated kernels, the median device-side latency CV is <strong>0.671%</strong> on AMD (P90 1.662%) and <strong>1.445%</strong> on Ascend (P90 3.507%). This pure hardware measurement noise is well below inter-method speedup gaps and is distinct from the 2.20% median (3.99% P90) across-seed agent search CV reported in §4.1.
+</div>
+
+<div class="reb-table-wrap">
+<table class="reb-table">
+<thead><tr><th>Implementation &amp; End-to-End Overhead (Table 4 / 5)</th><th>Mean Evals</th><th>Mean Wall Time</th><th>Time / Eval</th><th>Kernel Runtime Overhead</th></tr></thead>
+<tbody>
+<tr class="hi-row"><td><code>AKO+TileWeave</code> (~180-line <code>SKILL.md</code> + <code>export_*.py</code>, <code>ours_diagnose.py</code>, <code>candidate_tree.py</code>)</td><td>21.76</td><td><strong>52.05 min</strong></td><td>2.39 min/eval</td><td><strong>0%</strong> (search-time only)</td></tr>
+<tr><td><code>w/o Diagnosis</code> (Table 4 ablation)</td><td>22.82</td><td>50.14 min</td><td>2.20 min/eval</td><td>0% (+3.8% / +0.19 min/eval end-to-end)</td></tr>
+<tr><td><code>AKO-Fixed</code> (deterministic cascade baseline)</td><td>23.94</td><td>54.34 min</td><td>2.27 min/eval</td><td>0% (longer total time than TileWeave)</td></tr>
+<tr><td><code>AKO-Random</code> (frequency-matched baseline)</td><td>—</td><td>54.71 min</td><td>—</td><td>0% (longer total time than TileWeave)</td></tr>
+<tr><td><code>AKO-Unrestricted</code> / <code>AKO-High-only</code> / <code>AKO-Low-only</code></td><td>18.34 / — / —</td><td>40.17 / 35.00 / 55.00 min</td><td>—</td><td>0%</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- SECTION 6: METHODOLOGY CLARIFICATIONS -->
+<section class="container reb-sec" id="clarifications">
+<div class="section-heading"><div><span class="section-kicker">06 / METHODOLOGY CLARIFICATIONS</span><h2>KDA Dual-Level Access, Random Calibration &amp; RQ4 Scope</h2></div><a class="text-link" href="downloads/source-code.zip" download>Verify in source-code.zip ↓</a></div>
+
+<div class="note-box">
+<strong>1. Original KDA Already Permitted Both Abstraction Levels:</strong> In our released artifact (<code>05_source_code/kernelopt/protocol/kda_workflow.py</code>, lines 78, 96, and 151), baseline <code>KDA</code> is launched with <code>detect_level=True</code> and explicit instructions stating <em>"Both TileLang and authored Native are permitted under the same platform/library rules."</em> Hence, the +69.2% gain of <code>KDA+TileWeave</code> (4.425× vs. 2.615×) reflects structured cross-level diagnosis, scheduling, and search-tree reuse rather than newly exposing a second language.
+</div>
+
+<div class="reb-table-wrap">
+<table class="reb-table">
+<thead><tr><th>2. AKO-Random Calibration (<code>random_calibration_by_configuration.csv</code>)</th><th>High Boundaries</th><th>Low Boundaries</th><th>Lower / Rollback</th><th>p(Lower | High)</th><th>p(Rollback | Low)</th></tr></thead>
+<tbody>
+<tr><td>AMD / Astra</td><td>2,246</td><td>2,168</td><td>316 / 133</td><td>14.07%</td><td>6.13%</td></tr>
+<tr><td>AMD / DeepSeek Flash</td><td>2,187</td><td>2,304</td><td>311 / 138</td><td>14.22%</td><td>5.99%</td></tr>
+<tr><td>Ascend / Astra</td><td>2,288</td><td>2,408</td><td>332 / 150</td><td>14.51%</td><td>6.23%</td></tr>
+<tr><td>Ascend / DeepSeek Flash</td><td>2,105</td><td>2,304</td><td>296 / 119</td><td>14.06%</td><td>5.16%</td></tr>
+<tr class="hi-row"><td>Overall (1,000 AKO+TileWeave runs)</td><td>8,826</td><td>9,184</td><td>1,255 / 540</td><td>14.22%</td><td>5.88%</td></tr>
+</tbody>
+</table>
+</div>
+<p class="footnote">Note: These conditional switching probabilities were calibrated in-sample from the main-cohort TileWeave trajectories rather than a held-out split; this provides Random with favorable frequency matching without hyperparameter tuning, yet state-dependent TileWeave still outperforms both Random (+29.0%) and trace-independent Fixed (+29.3%).</p>
+
+<div class="note-box">
+<strong>3. RQ4 Matched Interventions &amp; Rollback Window Breakdown (<code>interventions.csv</code> &amp; <code>action_windows.csv</code>):</strong>
+Starting from identical checkpoints with 10 evaluations per alternative, switching outperformed staying at <strong>42 / 50 (84%)</strong> decision points (<code>Lower</code> vs. <code>Stay</code>: <strong>23/25</strong>; <code>Rollback</code> vs. <code>Stay</code>: <strong>19/25</strong>, Fig. 7). Across the 500 sampled Rollback windows, <strong>414/500 (82.8%)</strong> included High edits followed by re-lowering, <strong>399/500 (79.8%)</strong> exceeded +3% over the pre-rollback best (including <strong>77/500 [15.4%]</strong> crossing +3% only after the first 3 evaluations), and <strong>325/500 (65.0%)</strong> completed a full <code>Rollback → High → Lower → &gt;3%</code> closed loop. Across all 1,000 runs, TileWeave spans both levels comparably (8,826 High vs. 9,184 Low decision boundaries), confirming that Fig. 1's High-first, Low-later progression is a motivating example rather than a rigid phase schedule.
+</div>
+</section>
+</main>
+
+<footer class="site-footer"><div class="container">
+<p>TileWeave · Anonymous Rebuttal Supplement · <a href="index.html">Return to main page</a> · <a href="downloads/tileweave-materials.zip" download>Download all materials</a></p>
+</div></footer>
+</body>
+</html>

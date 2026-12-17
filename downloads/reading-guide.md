@@ -71,6 +71,6 @@ The release includes workflow and backend source, evaluator support, 11,000 endp
 
 The named MLP and MinGPT cases include candidate and output archives. These materials support different levels of inspection; the event table alone is not a complete source archive for all 500 episodes. [Coverage of retained records ↗](https://tileweave.github.io/downloads/material-index.md)
 
-The evidence covers two editable levels, 50 KernelBench Level 3 workloads, two accelerator platforms, and two models. Generalization to additional levels, dynamic shapes, communication-heavy workloads, multi-device execution, or future compiler versions remains to be evaluated.
+The main cohort covers two editable levels, 50 KernelBench Level 3 workloads, two accelerator platforms, and two models, complemented by a 53-operator generalization study against stock TileOPs kernels on NVIDIA H200 (CUDA). Generalization to additional levels, dynamic shapes, communication-heavy workloads, multi-device execution, or future compiler versions remains to be evaluated.
 
 Sources: supplied manuscript Sections 3–4 and 6; accompanying materials, including FINAL_VERIFICATION.md, BEST_SO_FAR_NOTE.md, HIGH_ONLY_NOTE.md and the updated coverage index. Original paper figures and reported endpoints remain unchanged.
